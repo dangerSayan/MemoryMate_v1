@@ -1,0 +1,595 @@
+{% extends "base.html" %}
+{% block content %}
+
+<head>
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=DM+Sans:wght@400;500&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: "DM Sans", sans-serif;
+      background: linear-gradient(135deg, #f0f4ff 0%, #faf5ff 100%);
+      min-height: 100vh;
+    }
+
+    .glass {
+      backdrop-filter: blur(16px) saturate(180%);
+      background-color: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    h1,
+    h2,
+    h3 {
+      font-family: "Poppins", sans-serif;
+    }
+
+    .card {
+      transition: all 0.3s ease;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: linear-gradient(90deg, #8b5cf6, #6366f1);
+      transform: translateX(-100%);
+      transition: transform 0.5s ease;
+    }
+
+    .card:hover::before {
+      transform: translateX(0);
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Smooth fade for alert */
+    #family-alert-banner {
+      transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+      }
+
+      70% {
+        box-shadow: 0 0 0 10px rgba(239, 68, 68, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(239, 68, 68, 0);
+      }
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+
+      100% {
+        transform: translateY(0px);
+      }
+    }
+
+    .animate-fade-in-up {
+      animation: fadeInUp 0.6s ease-out forwards;
+      opacity: 0;
+    }
+
+    .animate-pulse-slow {
+      animation: pulse 2s infinite;
+    }
+
+    .animate-float {
+      animation: float 3s ease-in-out infinite;
+    }
+
+    /* Staggered animation delays */
+    .delay-100 {
+      animation-delay: 0.1s;
+    }
+
+    .delay-200 {
+      animation-delay: 0.2s;
+    }
+
+    .delay-300 {
+      animation-delay: 0.3s;
+    }
+
+    .delay-400 {
+      animation-delay: 0.4s;
+    }
+
+    .delay-500 {
+      animation-delay: 0.5s;
+    }
+
+    .delay-600 {
+      animation-delay: 0.6s;
+    }
+  </style>
+</head>
+
+<div class="max-w-6xl mx-auto py-10 px-6">
+  <div class="glass rounded-3xl p-10 shadow-2xl animate-fade-in-up">
+    <!-- HEADER -->
+    <div class="flex flex-wrap items-start justify-between gap-4 border-b pb-5">
+      <div class="animate-fade-in-up delay-100">
+        <h1 class="text-4xl font-bold text-purple-700">
+          Welcome, {{ user.name }}
+        </h1>
+        <p class="mt-2 text-slate-600 text-lg">
+          Here’s your <b>Family Dashboard</b> — manage and support your loved ones with compassion and care.
+        </p>
+      </div>
+      <div class="flex flex-col items-end gap-2 animate-fade-in-up delay-200">
+        <div class="text-sm text-slate-500 bg-purple-50 px-4 py-2 rounded-lg shadow-sm">
+          👨‍👩‍👧 <b>Family ID:</b> <span class="font-mono text-slate-700">{{ user.id }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SOUND ENABLE -->
+    <div id="sound-permission"
+      class="mt-6 p-4 bg-yellow-50 border border-yellow-300 rounded-xl text-center shadow-sm animate-fade-in-up delay-300">
+      <p class="text-yellow-800 font-semibold text-sm">
+        🔇 To receive emergency alerts with sound, please enable it below.
+      </p>
+      <button id="enable-sound-btn"
+        class="mt-3 bg-indigo-600 text-white px-5 py-2 rounded-lg font-medium hover:bg-indigo-700 transition transform hover:scale-105 shadow-md">
+        🔊 Enable Sound
+      </button>
+    </div>
+
+    <!-- GRID FEATURES -->
+    <div class="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <!-- Linked Patients -->
+      <div class="card p-6 bg-white rounded-2xl shadow-md animate-fade-in-up delay-100">
+        <h3 class="text-lg font-semibold text-purple-600 flex items-center gap-2">
+          👥 Linked Patients
+        </h3>
+        {% if linked_patients %}
+        <ul class="mt-3 text-sm text-slate-700 list-disc list-inside leading-relaxed">
+          {% for patient in linked_patients %}
+          <li class="py-1 hover:text-purple-600 transition-colors">{{ patient.name }} ({{ patient.email }})</li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-sm text-slate-600 mt-3">
+          No linked patients yet. Link one using the code below.
+        </p>
+        {% endif %}
+      </div>
+
+      <div class="card p-6 bg-white rounded-2xl shadow-md animate-fade-in-up delay-200">
+        <h3 class="text-lg font-semibold text-indigo-600 flex items-center gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-indigo-500" fill="none" viewBox="0 0 24 24"
+            stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round"
+              d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.101l1.102-1.102M13.828 10.172L10.172 13.828m7.34-3.656a4 4 0 10-5.657-5.656l-4 4a4 4 0 105.657 5.656l1.102-1.101m-.758-4.101l1.102-1.102" />
+          </svg>
+          Link a Patient
+        </h3>
+
+        <p class="text-sm text-slate-600 mt-2 mb-4">
+          Enter the <b>6-digit linking code</b> generated by your patient.
+        </p>
+
+        <a href="/family_link" class="w-full inline-flex justify-center items-center gap-2
+            bg-gradient-to-r from-green-500 to-green-600 text-white
+            font-medium px-5 py-2 rounded-lg
+            hover:shadow-lg hover:scale-[1.02] transition transform shadow-md">
+
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd"
+              d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V4a2 2 0 00-2-2H6zm3 2a1 1 0 00-2 0v2a1 1 0 102 0V4zm0 4a1 1 0 00-2 0v2a1 1 0 102 0V8z"
+              clip-rule="evenodd" />
+          </svg>
+          Enter Linking Code
+        </a>
+      </div>
+
+      <!-- Care Reminders -->
+      <div class="card p-6 bg-white rounded-2xl shadow-md animate-fade-in-up delay-300">
+        <h3 class="text-lg font-semibold text-green-600 flex items-center gap-2">
+          🗓️ Care Reminders
+        </h3>
+        <p class="text-sm text-slate-600 mt-2">
+          Set or check reminders for your loved one's care routine.
+        </p>
+        <a href="/reminders"
+          class="block mt-3 text-center bg-indigo-500 hover:bg-indigo-600 text-white px-4 py-2 rounded-md text-sm font-medium transition transform hover:scale-105 shadow-md">
+          📅 View Reminders
+        </a>
+        <ul id="careReminders" class="mt-3 text-sm text-slate-700 list-disc list-inside"></ul>
+      </div>
+
+      <!-- EMERGENCY ALERT -->
+      <div id="family-alert-banner"
+        class="hidden col-span-full mt-4 p-5 rounded-2xl shadow-2xl text-white font-semibold bg-gradient-to-r from-red-700 via-red-600 to-red-500 border border-red-300 animate-pulse-slow">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+          <div class="flex items-center gap-4">
+            <div class="relative">
+              <div class="absolute inset-0 rounded-full border-4 border-red-300 animate-ping opacity-60"></div>
+              <div
+                class="flex items-center justify-center w-12 h-12 bg-white text-red-600 rounded-full shadow-md text-2xl font-bold">
+                🚨
+              </div>
+            </div>
+
+            <div>
+              <h2 class="text-2xl font-extrabold tracking-wide">URGENT ALERT</h2>
+              <p class="text-sm text-red-100 mt-1">
+                <span id="alert-patient-name" class="font-bold text-white underline">Patient Name</span>
+                needs immediate help!
+              </p>
+              <p id="alert-timestamp" class="text-xs text-red-200 italic mt-1">Triggered: 10:42 PM • Just now</p>
+            </div>
+          </div>
+
+          <button id="acknowledge-btn"
+            class="bg-white text-red-700 font-bold px-5 py-2.5 rounded-xl hover:bg-red-100 hover:scale-105 transition transform shadow-md">
+            ✅ Acknowledge & Clear
+          </button>
+        </div>
+      </div>
+
+      <!-- Patient Journal -->
+      <div class="card p-6 bg-white rounded-2xl shadow-md animate-fade-in-up delay-400">
+        <h3 class="text-lg font-semibold text-purple-600 flex items-center gap-2">
+          📔 Patient Journal
+        </h3>
+        <p class="text-sm text-slate-600 mt-2">
+          View notes and reflections shared by your patient.
+        </p>
+        <button onclick="viewJournal()"
+          class="mt-4 bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-md text-sm font-medium transition transform hover:scale-105 shadow-md">
+          🧾 View Journal
+        </button>
+      </div>
+
+      <!-- Chat -->
+      <div class="card p-6 bg-white rounded-2xl shadow-md animate-fade-in-up delay-500">
+        <h3 class="text-lg font-semibold text-blue-600 flex items-center gap-2">
+          💬 Chat with Patient
+        </h3>
+        <p class="text-sm text-slate-600 mt-2">
+          Stay connected and communicate instantly with your patient.
+        </p>
+        <a href="/chat"
+          class="block mt-4 text-center bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium transition transform hover:scale-105 shadow-md">
+          🗨️ Open Chat
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Floating Chat Bubble -->
+<div id="family-chat-btn"
+  class="fixed bottom-8 right-8 bg-gradient-to-r from-green-500 to-green-600 text-white rounded-full w-16 h-16 flex items-center justify-center text-2xl shadow-lg cursor-pointer hover:scale-110 transition transform animate-float"
+  onclick="window.location.href='/chat'">
+  💬
+</div>
+
+
+<script>
+  // ------------------------------
+  // FAMILY DASHBOARD JS (Updated)
+  // ------------------------------
+
+
+  // === ALERT HANDLING ===
+  const alertBanner = document.getElementById("family-alert-banner");
+  const acknowledgeBtn = document.getElementById("acknowledge-btn");
+  const alertPatientName = document.getElementById("alert-patient-name");
+  const alertTimestamp = document.getElementById("alert-timestamp");
+  const banner = document.getElementById("family-alert-banner");
+  const btn = document.getElementById("acknowledge-btn");
+
+  btn.addEventListener("click", () => {
+    banner.classList.add("opacity-0", "transition", "duration-700");
+    setTimeout(() => {
+      banner.classList.add("hidden");
+      banner.classList.remove("opacity-0");
+    }, 700);
+  });
+
+  // Example function to trigger the alert dynamically
+  function triggerAlert(patientName, time) {
+    document.getElementById("alert-patient-name").textContent = patientName;
+    document.getElementById("alert-timestamp").textContent =
+      "Triggered: " + time;
+    banner.classList.remove("hidden");
+    banner.classList.add("animate-pulse-slow");
+  }
+
+  let currentAlertId = null;
+  let sirenAudio = null;
+  let soundEnabled = false;
+
+  // Enable sound permission
+  const soundSection = document.getElementById("sound-permission");
+  const enableSoundBtn = document.getElementById("enable-sound-btn");
+  enableSoundBtn.addEventListener("click", async () => {
+    try {
+      sirenAudio = new Audio("/static/siren.mp3");
+      sirenAudio.loop = true;
+      await sirenAudio.play();
+      sirenAudio.pause();
+      soundEnabled = true;
+      soundSection.classList.add("hidden");
+      // Show a toast notification instead of alert
+      showToast("🔊 Sound enabled! You will now hear alerts.", "success");
+    } catch (err) {
+      console.error("Audio permission failed:", err);
+      showToast("Please click again or allow sound in your browser.", "warning");
+    }
+  });
+
+  function formatTriggeredTime(isoString) {
+    const date = new Date(isoString);
+    return date.toLocaleString();
+  }
+
+  function playSiren() {
+    if (!soundEnabled) {
+      console.warn("Sound not enabled yet.");
+      return;
+    }
+    stopSiren();
+    sirenAudio = new Audio("/static/siren.mp3");
+    sirenAudio.loop = true;
+    sirenAudio
+      .play()
+      .then(() => console.log("Siren playing"))
+      .catch((e) => console.error("Audio playback failed:", e));
+  }
+
+  function stopSiren() {
+    if (sirenAudio) {
+      sirenAudio.pause();
+      sirenAudio.currentTime = 0;
+    }
+  }
+
+  async function checkPendingAlerts() {
+    try {
+      const res = await fetch("/api/alerts_pending");
+      const data = await res.json();
+
+      if (data.alerts && data.alerts.length > 0) {
+        const latestAlert = data.alerts[0];
+
+        if (latestAlert.alert_id !== currentAlertId) {
+          alertPatientName.textContent = latestAlert.patient_name;
+          alertTimestamp.textContent = `Triggered: ${formatTriggeredTime(
+            latestAlert.triggered_at
+          )}`;
+          currentAlertId = latestAlert.alert_id;
+          alertBanner.classList.remove("hidden");
+          alertBanner.classList.add("animate-pulse-slow");
+          playSiren();
+        }
+      } else {
+        if (currentAlertId !== null) {
+          alertBanner.classList.add("hidden");
+          alertBanner.classList.remove("animate-pulse-slow");
+          stopSiren();
+          currentAlertId = null;
+        }
+      }
+    } catch (err) {
+      console.error("Error checking for pending alerts:", err);
+    }
+  }
+
+  async function acknowledgeAlert() {
+    if (!currentAlertId) return;
+
+    try {
+      const res = await fetch(`/api/acknowledge_alert/${currentAlertId}`, {
+        method: "POST",
+      });
+      const data = await res.json();
+
+      if (data.success) {
+        alertBanner.classList.add("hidden");
+        alertBanner.classList.remove("animate-pulse-slow");
+        stopSiren();
+        showToast(`✅ Alert for ${alertPatientName.textContent} acknowledged.`, "success");
+        setTimeout(checkPendingAlerts, 1000);
+      } else {
+        showToast(`❌ Error acknowledging alert: ${data.message}`, "error");
+      }
+    } catch (err) {
+      showToast("❌ Network error during acknowledgement.", "error");
+      console.error("Acknowledge Error:", err);
+    }
+  }
+
+  acknowledgeBtn.onclick = acknowledgeAlert;
+  setInterval(checkPendingAlerts, 2000);
+  checkPendingAlerts();
+
+  // === OTHER DASHBOARD FEATURES ===
+  function linkPatient() {
+    const code = document.getElementById("patientCode").value.trim();
+    if (!code) return showToast("Enter patient code!", "warning");
+    fetch("/link-patient", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ code }),
+    })
+      .then((res) =>
+        res.redirected
+          ? (location.href = res.url)
+          : showToast("Linking failed. Try again.", "error")
+      )
+      .catch((err) => showToast("Error: " + err.message, "error"));
+  }
+
+  function addCareReminder() {
+    const text = prompt("Enter care reminder:");
+    if (!text) return;
+    const list = document.getElementById("careReminders");
+    const li = document.createElement("li");
+    li.textContent = text;
+    li.className = "animate-fade-in-up";
+    list.appendChild(li);
+    showToast("Care reminder added!", "success");
+  }
+
+  function viewJournal() {
+    showToast("📔 Viewing patient's latest journal entries...", "info");
+  }
+
+  // Toast notification function
+  function showToast(message, type = "info") {
+    // Create toast element
+    const toast = document.createElement('div');
+
+    // Set toast styles based on type
+    let bgColor = "bg-blue-500";
+    let icon = "ℹ️";
+
+    switch (type) {
+      case "success":
+        bgColor = "bg-green-500";
+        icon = "✅";
+        break;
+      case "error":
+        bgColor = "bg-red-500";
+        icon = "❌";
+        break;
+      case "warning":
+        bgColor = "bg-yellow-500";
+        icon = "⚠️";
+        break;
+      default:
+        bgColor = "bg-blue-500";
+        icon = "ℹ️";
+    }
+
+    toast.className = `fixed top-4 right-4 ${bgColor} text-white px-6 py-3 rounded-lg shadow-lg transform transition-all duration-500 translate-x-full z-50`;
+    toast.innerHTML = `
+      <div class="flex items-center">
+        <span class="mr-2">${icon}</span>
+        <span>${message}</span>
+      </div>
+    `;
+
+    document.body.appendChild(toast);
+
+    // Animate in
+    setTimeout(() => {
+      toast.classList.remove('translate-x-full');
+    }, 100);
+
+    // Remove after 3 seconds
+    setTimeout(() => {
+      toast.classList.add('translate-x-full');
+      setTimeout(() => {
+        document.body.removeChild(toast);
+      }, 500);
+    }, 3000);
+  }
+
+  // ------------------------------
+  // REAL-TIME CHAT (WebSocket)
+  // ------------------------------
+
+  const wsStatus = document.getElementById("ws-status");
+  const messageList = document.getElementById("messageList");
+  const messageInput = document.getElementById("messageInput");
+  const sendBtn = document.getElementById("sendBtn");
+
+  // Get logged-in family user ID (embedded by backend in HTML)
+  const familyUserId = "{{ user.id }}"; // Jinja2 template var
+
+  // Initialize WebSocket
+  const socket = new WebSocket(
+    `ws://${window.location.host}/ws/${familyUserId}`
+  );
+
+  socket.onopen = () => {
+    console.log("✅ Connected to chat server");
+    if (wsStatus) wsStatus.textContent = "🟢 Connected";
+  };
+
+  socket.onclose = () => {
+    console.warn("❌ Chat disconnected");
+    if (wsStatus) wsStatus.textContent = "🔴 Disconnected";
+  };
+
+  socket.onerror = (error) => {
+    console.error("WebSocket error:", error);
+    if (wsStatus) wsStatus.textContent = "⚠️ Error";
+  };
+
+  socket.onmessage = (event) => {
+    const data = JSON.parse(event.data);
+
+    if (data.type === "chat_message") {
+      const li = document.createElement("li");
+      li.className =
+        data.sender_role === "family"
+          ? "text-right text-blue-600 font-semibold animate-fade-in-up"
+          : "text-left text-green-600 animate-fade-in-up";
+      li.textContent = `${data.sender_name}: ${data.message}`;
+      messageList.appendChild(li);
+      messageList.scrollTop = messageList.scrollHeight;
+    }
+  };
+
+  function sendMessage() {
+    const text = messageInput.value.trim();
+    if (!text) return;
+    const messageData = {
+      type: "chat_message",
+      sender_id: familyUserId,
+      message: text,
+    };
+    socket.send(JSON.stringify(messageData));
+    messageInput.value = "";
+  }
+
+  sendBtn.addEventListener("click", sendMessage);
+  messageInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") sendMessage();
+  });
+</script>
+
+{% endblock %}

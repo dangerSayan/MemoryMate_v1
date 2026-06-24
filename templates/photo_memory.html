@@ -1,0 +1,74 @@
+<!-- templates/photo_memory.html -->
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Photo Memory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-50 min-h-screen p-6">
+    <div class="max-w-4xl mx-auto bg-white p-6 rounded-lg shadow">
+      <h1 class="text-2xl font-bold mb-4">📸 Photo Memory</h1>
+
+      <!-- Upload -->
+      {% if user.role == 'patient' %}
+      <form
+        action="/photo_memory/upload"
+        method="post"
+        enctype="multipart/form-data"
+        class="mb-6"
+      >
+        <div class="flex gap-2 items-center">
+          <input
+            type="file"
+            name="file"
+            accept="image/*"
+            required
+            class="border p-2 rounded"
+          />
+          <input
+            type="text"
+            name="label"
+            placeholder="Name / relation (optional)"
+            class="border p-2 rounded"
+          />
+          <button class="bg-blue-600 text-white px-4 py-2 rounded">
+            Upload
+          </button>
+        </div>
+      </form>
+      {% endif %}
+
+      <!-- Gallery -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {% for p in photos %}
+        <div class="border p-2 rounded bg-gray-50">
+          <img
+            src="/{{ p.filename }}"
+            alt="{{ p.label }}"
+            class="w-full h-40 object-cover rounded"
+          />
+          <div class="mt-2 flex justify-between items-center">
+            <div>
+              <div class="font-semibold">{{ p.label or 'Unknown' }}</div>
+              <div class="text-xs text-gray-500">{{ p.created_at[:19] }}</div>
+            </div>
+            <!-- Delete button -->
+            {% if user.role == 'patient' or user.role == 'family' %}
+            <form method="post" action="/photo_memory/delete/{{ p.id }}">
+              <button class="text-red-500 text-sm">🗑</button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="mt-6">
+        <a href="/dashboard" class="text-blue-500 underline"
+          >⬅ Back to Dashboard</a
+        >
+      </div>
+    </div>
+  </body>
+</html>

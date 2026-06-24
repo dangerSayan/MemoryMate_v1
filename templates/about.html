@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-50 to-indigo-50 py-12 px-4">
+  <div class="max-w-3xl mx-auto text-center">
+    <!-- Animated heading -->
+    <h1 class="text-4xl md:text-5xl font-bold text-indigo-600 mb-6 animate-fade-in-down">
+      About MemoryMate
+      <span class="inline-block animate-pulse">🧠</span>
+    </h1>
+
+    <!-- Decorative line -->
+    <div class="w-24 h-1 bg-indigo-300 mx-auto mb-8 rounded-full animate-scale-in"></div>
+
+    <!-- Main content cards -->
+    <div class="space-y-6">
+      <!-- First paragraph card -->
+      <div
+        class="bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-slate-100 transform transition-all duration-500 hover:scale-[1.02] hover:shadow-xl animate-fade-in-up">
+        <p class="text-lg text-slate-700 leading-relaxed">
+          MemoryMate is a caring digital companion built to support people living with
+          <span class="font-semibold text-indigo-700 relative inline-block">
+            dementia
+            <span class="absolute bottom-0 left-0 w-full h-0.5 bg-indigo-300 rounded-full animate-scale-x"></span>
+          </span>
+          and their families.
+        </p>
+      </div>
+
+      <!-- Second paragraph card -->
+      <div
+        class="bg-white/80 backdrop-blur-sm p-6 rounded-2xl shadow-lg border border-slate-100 transform transition-all duration-500 hover:scale-[1.02] hover:shadow-xl animate-fade-in-up animation-delay-200">
+        <p class="text-lg text-slate-700">
+          Our goal is to bring comfort, structure, and connection through gentle
+          reminders, personalized memory cards, and communication tools.
+        </p>
+      </div>
+    </div>
+
+    <!-- Image container with animation -->
+    <div class="mt-12 relative group">
+      <div
+        class="absolute inset-0 bg-indigo-200 rounded-full blur-xl opacity-50 group-hover:opacity-70 transition-opacity duration-500 animate-pulse-slow">
+      </div>
+      <img src="https://cdn-icons-png.flaticon.com/512/4144/4144792.png" alt="care"
+        class="w-32 mx-auto relative z-10 transform transition-all duration-700 group-hover:rotate-12 group-hover:scale-110" />
+    </div>
+
+    <!-- Decorative elements -->
+    <div class="mt-16 flex justify-center space-x-4">
+      <div class="w-3 h-3 bg-indigo-400 rounded-full animate-bounce animation-delay-100"></div>
+      <div class="w-3 h-3 bg-indigo-400 rounded-full animate-bounce animation-delay-300"></div>
+      <div class="w-3 h-3 bg-indigo-400 rounded-full animate-bounce animation-delay-500"></div>
+    </div>
+  </div>
+</div>
+
+<style>
+  /* Custom animations */
+  @keyframes fade-in-down {
+    0% {
+      opacity: 0;
+      transform: translateY(-20px);
+    }
+
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fade-in-up {
+    0% {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes scale-in {
+    0% {
+      transform: scaleX(0);
+    }
+
+    100% {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes scale-x {
+    0% {
+      transform: scaleX(0);
+    }
+
+    100% {
+      transform: scaleX(1);
+    }
+  }
+
+  @keyframes pulse-slow {
+
+    0%,
+    100% {
+      opacity: 0.5;
+      transform: scale(1);
+    }
+
+    50% {
+      opacity: 0.7;
+      transform: scale(1.05);
+    }
+  }
+
+  .animate-fade-in-down {
+    animation: fade-in-down 0.8s ease-out forwards;
+  }
+
+  .animate-fade-in-up {
+    animation: fade-in-up 0.8s ease-out forwards;
+    opacity: 0;
+  }
+
+  .animate-scale-in {
+    animation: scale-in 0.6s ease-out 0.3s forwards;
+    transform-origin: left;
+  }
+
+  .animate-scale-x {
+    animation: scale-x 0.6s ease-out 0.5s forwards;
+    transform-origin: left;
+  }
+
+  .animate-pulse-slow {
+    animation: pulse-slow 3s ease-in-out infinite;
+  }
+
+  .animation-delay-200 {
+    animation-delay: 0.2s;
+  }
+
+  .animation-delay-100 {
+    animation-delay: 0.1s;
+  }
+
+  .animation-delay-300 {
+    animation-delay: 0.3s;
+  }
+
+  .animation-delay-500 {
+    animation-delay: 0.5s;
+  }
+</style>
+{% endblock %}
